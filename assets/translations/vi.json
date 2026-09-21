@@ -1,0 +1,19 @@
+{
+  "app_name": "StrongBody",
+  "common": {
+    "retry": "Thử lại",
+    "cancel": "Hủy",
+    "confirm": "Xác nhận",
+    "save": "Lưu",
+    "loading": "Đang tải...",
+    "no_data": "Không có dữ liệu",
+    "error_generic": "Đã có lỗi xảy ra, vui lòng thử lại"
+  },
+  "splash": {
+    "title": "Chào mừng đến với StrongBody"
+  },
+  "home": {
+    "title": "Trang chủ",
+    "welcome_message": "Chào mừng bạn trở lại!"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "app_name": "StrongBody",
+  "common": {
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "loading": "Loading...",
+    "no_data": "No data",
+    "error_generic": "Something went wrong, please try again"
+  },
+  "splash": {
+    "title": "Welcome to StrongBodys"
+  },
+  "home": {
+    "title": "Home",
+    "welcome_message": "Welcome back!"
+  }
+}

@@ -1,30 +1,59 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:strongbody/main.dart';
+import 'package:strongbody/app.dart';
+import 'package:strongbody/core/error/failures.dart';
+import 'package:strongbody/core/localization/app_locales.dart';
+import 'package:strongbody/features/home/domain/entities/home_item_entity.dart';
+import 'package:strongbody/features/home/domain/repositories/home_repository.dart';
+import 'package:strongbody/features/home/domain/usecases/get_home_items_usecase.dart';
+import 'package:strongbody/shared/services/connectivity_service.dart';
+
+class _FakeHomeRepository implements HomeRepository {
+  @override
+  Future<Either<Failure, List<HomeItemEntity>>> getHomeItems() async => const Right([]);
+}
+
+class _FakeConnectivityService implements ConnectivityService {
+  @override
+  Future<bool> get isConnected async => true;
+
+  @override
+  Stream<bool> get onStatusChange => const Stream.empty();
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  setUp(() => GetIt.instance.reset());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('App boots through splash into home without errors', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await EasyLocalization.ensureInitialized();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    final sl = GetIt.instance;
+    sl.registerLazySingleton<ConnectivityService>(() => _FakeConnectivityService());
+    sl.registerLazySingleton<HomeRepository>(() => _FakeHomeRepository());
+    sl.registerLazySingleton<GetHomeItemsUseCase>(() => GetHomeItemsUseCase(sl()));
+
+    await tester.pumpWidget(
+      EasyLocalization(
+        supportedLocales: AppLocales.supported,
+        path: AppLocales.translationsPath,
+        fallbackLocale: AppLocales.fallback,
+        child: const App(),
+      ),
+    );
+    await tester.pump();
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+
+    expect(find.text('home.title'.tr()), findsOneWidget);
   });
 }
